@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💰 קרנות כספיות — TopSpeed</title>
+<style>
+:root{--bg:#050508;--card:rgba(255,255,255,0.03);--card2:rgba(255,255,255,0.05);--accent:#3b82f6;--accent2:#60a5fa;--green:#10b981;--red:#ef4444;--orange:#f59e0b;--gold:#fbbf24;--text:#e5e7eb;--text2:#9ca3af;--text3:#6b7280;--border:#1f2937}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding-bottom:40px}
+.container{max-width:1000px;margin:0 auto;padding:16px}
+
+header{text-align:center;padding:24px 16px 16px}
+header h1{font-size:1.6em;margin-bottom:4px}
+header h1 span{color:var(--gold)}
+header .sub{color:var(--text3);font-size:.82em}
+header .update{color:var(--text3);font-size:.72em;margin-top:6px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.stat .label{font-size:.68em;color:var(--text3);margin-bottom:4px;letter-spacing:.5px}
+.stat .value{font-size:1.3em;font-weight:700}
+.stat .value.pos{color:var(--green)}
+.stat .value.gold{color:var(--gold)}
+.stat .value.blue{color:var(--accent)}
+.stat .hint{font-size:.62em;color:var(--text3);margin-top:2px}
+
+/* Simulator panel */
+.sim-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:20px 0}
+.sim-panel h3{font-size:.88em;color:var(--gold);margin-bottom:14px}
+.sim-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sim-row label{font-size:.75em;color:var(--text2);white-space:nowrap}
+.sim-input{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:1em;width:160px;text-align:center;font-weight:600}
+.sim-input:focus{outline:none;border-color:var(--accent)}
+.sim-currency{font-size:.8em;color:var(--text3)}
+.slider-container{width:100%}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.slider-label{font-size:.75em;color:var(--text2)}
+.slider-value{font-size:1em;font-weight:700;color:var(--accent2);min-width:90px;text-align:left}
+.sim-slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--card2);outline:none;cursor:pointer}
+.sim-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg);box-shadow:0 0 8px rgba(59,130,246,.4)}
+.sim-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--bg)}
+.slider-ticks{display:flex;justify-content:space-between;margin-top:4px}
+.slider-ticks span{font-size:.58em;color:var(--text3)}
+.sim-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.sim-stat{text-align:center;padding:8px}
+.sim-stat .sim-s-label{font-size:.62em;color:var(--text3);margin-bottom:2px}
+.sim-stat .sim-s-value{font-size:1.1em;font-weight:700;color:var(--green)}
+.sim-stat .sim-s-value.gold{color:var(--gold)}
+
+.tabs{display:flex;gap:8px;margin:20px 0 16px;flex-wrap:wrap;align-items:center}
+.tab{padding:8px 18px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:.82em;cursor:pointer;transition:all .2s}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.sort-bar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+.sort-bar span{font-size:.72em;color:var(--text3)}
+.sort-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:.7em;cursor:pointer;transition:all .2s}
+.sort-btn.active{background:var(--card2);color:var(--text);border-color:var(--accent)}
+
+.fund-list{display:flex;flex-direction:column;gap:10px}
+.fund-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:all .2s;position:relative;overflow:hidden}
+.fund-card:hover{border-color:rgba(59,130,246,.4);transform:translateY(-1px)}
+.fund-card .rank{position:absolute;top:12px;left:12px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75em;font-weight:700}
+.rank.r1{background:rgba(251,191,36,.15);color:var(--gold);border:1px solid rgba(251,191,36,.3)}
+.rank.r2{background:rgba(192,192,192,.1);color:#bbb;border:1px solid rgba(192,192,192,.2)}
+.rank.r3{background:rgba(205,127,50,.1);color:#cd7f32;border:1px solid rgba(205,127,50,.2)}
+.rank.rn{background:var(--card2);color:var(--text3);border:1px solid var(--border)}
+
+.fund-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;padding-left:36px}
+.fund-name{font-size:.92em;font-weight:600;line-height:1.3}
+.fund-manager{font-size:.7em;color:var(--text3);margin-top:2px}
+.fund-badge{font-size:.62em;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.badge-shekel{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.badge-dollar{background:rgba(59,130,246,.1);color:var(--accent2);border:1px solid rgba(59,130,246,.2)}
+
+.yields{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.yield-box{background:var(--card2);border-radius:8px;padding:8px 4px;text-align:center}
+.yield-box .period{font-size:.6em;color:var(--text3);margin-bottom:2px}
+.yield-box .pct{font-size:.95em;font-weight:700}
+.yield-box .pct.pos{color:var(--green)}
+.yield-box .pct.neg{color:var(--red)}
+.yield-box .pct.na{color:var(--text3);font-size:.75em}
+
+/* Projected earnings row on each card */
+.projected{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.proj-box{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.12);border-radius:8px;padding:8px 4px;text-align:center}
+.proj-box .period{font-size:.58em;color:var(--accent2);margin-bottom:2px}
+.proj-box .amount{font-size:.82em;font-weight:700;color:var(--accent2)}
+.proj-box .profit{font-size:.56em;color:var(--green);margin-top:1px}
+
+.fund-footer{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.fund-meta{font-size:.66em;color:var(--text3)}
+.fund-meta span{color:var(--text2)}
+
+.info-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:24px}
+.info-box h3{font-size:.9em;color:var(--accent2);margin-bottom:8px}
+.info-box p,.info-box ul{font-size:.78em;color:var(--text2);line-height:1.7}
+.info-box ul{padding-right:20px}
+
+.loading{text-align:center;padding:60px 20px;color:var(--text3)}
+.loading .spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--accent);text-decoration:none;font-size:.82em;padding:6px 0;margin-bottom:8px}
+.disclaimer{text-align:center;font-size:.63em;color:var(--text3);margin-top:24px;padding:12px;border-top:1px solid var(--border)}
+.hidden{display:none!important}
+
+@media(max-width:600px){
+  .yields,.projected{grid-template-columns:repeat(3,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  header h1{font-size:1.3em}
+  .sim-input{width:120px}
+  .sim-summary{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+
+<style>
+/* === BLACK LIQUID GLASS OVERLAY === */
+.widget,.comp-card,.stat,.scard,.section,.fund-card,.sim-panel,.info-box,.modal,.settings-panel,.tab,.sort-btn,.filter-btn,.ctrl-pill,.act-btn,.hdr-btn,.bg-picker{
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  box-shadow:0 0 20px rgba(59,130,246,0.05),inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.widget-header,.comp-hdr,.fund-header{
+  background:linear-gradient(135deg,rgba(255,255,255,0.05) 0%,transparent 50%,rgba(255,255,255,0.02) 100%);
+}
+.widget,.comp-card,.stat,.scard,.section,.fund-card,.sim-panel,.info-box{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+}
+h1,h2,h3,.dash-header h1,.hdr h1,header h1{
+  text-shadow:0 0 30px rgba(59,130,246,0.15);
+}
+button,.cta-btn,.save-btn,.tab.active,.sort-btn.active,.filter-btn.active{
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.bottom-nav{
+  background:rgba(5,5,8,0.85);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+.yield-box,.proj-box,.metric,.heatmap-stat,.sim-stat{
+  background:rgba(255,255,255,0.04);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+body{background:#050508}
+</style>
+</head>
+<body>
+<div class="container">
+  <a href="/" class="back">→ חזרה לדף הראשי</a>
+  
+  <header>
+    <h1>💰 <span>קרנות כספיות</span> בישראל</h1>
+    <div class="sub">נתונים אמיתיים מהבורסה — תשואות, דמי ניהול, היקף נכסים</div>
+    <div class="update" id="lastUpdate">טוען נתונים...</div>
+  </header>
+
+  <div class="stats" id="statsBar">
+    <div class="stat"><div class="label">ממוצע שנתי ₪</div><div class="value pos" id="avgYearly">—</div><div class="hint">12 חודשים</div></div>
+    <div class="stat"><div class="label">ממוצע חודשי</div><div class="value pos" id="avgMonthly">—</div><div class="hint">חודש אחרון</div></div>
+    <div class="stat"><div class="label">🏆 מובילה</div><div class="value gold" id="topFund">—</div><div class="hint" id="topName">—</div></div>
+    <div class="stat"><div class="label">סה"כ נכסים</div><div class="value blue" id="totalAssets">—</div><div class="hint">מיליארדי ₪</div></div>
+    <div class="stat"><div class="label">קרנות במעקב</div><div class="value blue" id="totalFunds">—</div><div class="hint">שקל + דולר</div></div>
+  </div>
+
+  <!-- Deposit Simulator -->
+  <div class="sim-panel">
+    <h3>🧮 סימולטור השקעה — כמה הכסף שלך ירוויח?</h3>
+    <div class="sim-row">
+      <label>💵 סכום הפקדה:</label>
+      <input type="text" class="sim-input" id="depositInput" value="10,000" inputmode="numeric">
+      <span class="sim-currency">₪</span>
+    </div>
+    <div class="slider-container">
+      <div class="slider-header">
+        <span class="slider-label">⏱️ תקופת השקעה:</span>
+        <span class="slider-value" id="monthsDisplay">12 חודשים (שנה)</span>
+      </div>
+      <input type="range" class="sim-slider" id="monthsSlider" min="1" max="60" value="12">
+      <div class="slider-ticks">
+        <span>חודש</span>
+        <span>שנה</span>
+        <span>שנתיים</span>
+        <span>3 שנים</span>
+        <span>4 שנים</span>
+        <span>5 שנים</span>
+      </div>
+    </div>
+    <div class="sim-summary" id="simSummary">
+      <div class="sim-stat"><div class="sim-s-label">📊 ממוצע שוק (שקלי)</div><div class="sim-s-value" id="simAvgReturn">—</div></div>
+      <div class="sim-stat"><div class="sim-s-label">🏆 קרן מובילה</div><div class="sim-s-value gold" id="simBestReturn">—</div></div>
+      <div class="sim-stat"><div class="sim-s-label">💰 רווח ממוצע</div><div class="sim-s-value" id="simAvgProfit">—</div></div>
+      <div class="sim-stat"><div class="sim-s-label">🔥 רווח מקסימלי</div><div class="sim-s-value gold" id="simBestProfit">—</div></div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabsContainer">
+    <div class="tab active" data-filter="all">🏦 הכל</div>
+    <div class="tab" data-filter="shekel">₪ שקליות</div>
+    <div class="tab" data-filter="dollar">$ דולריות</div>
+  </div>
+
+  <div class="sort-bar">
+    <span>מיין לפי:</span>
+    <button class="sort-btn active" data-sort="yield">📈 תשואה</button>
+    <button class="sort-btn" data-sort="assets">💼 נכסים</button>
+    <button class="sort-btn" data-sort="fee">💸 דמי ניהול</button>
+    <button class="sort-btn" data-sort="name">🔤 שם</button>
+  </div>
+
+  <div id="fundList" class="fund-list">
+    <div class="loading"><div class="spinner"></div><div>טוען נתוני קרנות...</div></div>
+  </div>
+
+  <div class="info-box">
+    <h3>ℹ️ מה זה קרן כספית?</h3>
+    <p>קרן כספית היא קרן נאמנות בסיכון נמוך מאוד שמשקיעה במכשירים קצרי טווח:</p>
+    <ul>
+      <li><strong>מק"מ</strong> — מלווה קצר מועד של בנק ישראל</li>
+      <li><strong>פיקדונות בנקאיים</strong> — קצרי טווח</li>
+      <li><strong>אג"ח ממשלתי ושטרות</strong> — לטווח קצר מאוד</li>
+    </ul>
+    <p style="margin-top:8px">התשואה נגזרת בעיקר מריבית בנק ישראל. קרנות כספיות שקליות מניבות כיום ~4.3-4.5% שנתי.</p>
+  </div>
+
+  <div class="info-box" style="margin-top:12px">
+    <h3>📊 מקור הנתונים</h3>
+    <p>הנתונים נאספים אוטומטית מ-<strong>Bizportal</strong> (bizportal.co.il) — פורטל שוק ההון הישראלי. תשואת 5 שנים היא הערכה מחושבת (ריבית דריבית על התשואה השנתית). הסימולטור מבוסס על תשואות עבר ומשמש להמחשה בלבד.</p>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ אין באמור המלצה לפעולה בניירות ערך. הנתונים להמחשה בלבד. תשואת עבר אינה מעידה על תשואת עתיד.<br>
+    מקור: bizportal.co.il | נבנה ע"י TopSpeed ⚡
+  </div>
+</div>
+
+<script>
+let allFunds = [];
+let currentFilter = 'all';
+let currentSort = 'yield';
+
+function getDeposit() {
+  const raw = document.getElementById('depositInput').value.replace(/[^\d.]/g, '');
+  return parseFloat(raw) || 0;
+}
+
+function getMonths() {
+  return parseInt(document.getElementById('monthsSlider').value) || 12;
+}
+
+function fmtMoney(n) {
+  if (n >= 1000000) return '₪' + (n/1000000).toFixed(2) + 'M';
+  return '₪' + n.toLocaleString('he-IL', {maximumFractionDigits: 0});
+}
+
+// Compound interest: deposit * (1 + yearlyRate/100)^(months/12)
+function calcReturn(deposit, yearlyRate, months) {
+  if (!yearlyRate || isNaN(yearlyRate)) return { total: deposit, profit: 0 };
+  const total = deposit * Math.pow(1 + yearlyRate / 100, months / 12);
+  return { total, profit: total - deposit };
+}
+
+function formatMonths(m) {
+  if (m < 12) return m + ' חודשים';
+  const y = Math.floor(m / 12);
+  const rem = m % 12;
+  let s = y === 1 ? 'שנה' : y + ' שנים';
+  if (rem > 0) s += ' ו-' + rem + ' חו׳';
+  return m + ' חודשים (' + s + ')';
+}
+
+function updateSimSummary() {
+  const deposit = getDeposit();
+  const months = getMonths();
+  
+  document.getElementById('monthsDisplay').textContent = formatMonths(months);
+  
+  if (!deposit || !allFunds.length) return;
+  
+  const shekel = allFunds.filter(f => !f.isCurrency && f.yields.yearly && !isNaN(f.yields.yearly));
+  if (!shekel.length) return;
+  
+  const avgRate = shekel.reduce((s, f) => s + f.yields.yearly, 0) / shekel.length;
+  const bestFund = shekel.sort((a, b) => b.yields.yearly - a.yields.yearly)[0];
+  
+  const avgRes = calcReturn(deposit, avgRate, months);
+  const bestRes = calcReturn(deposit, bestFund.yields.yearly, months);
+  
+  document.getElementById('simAvgReturn').textContent = fmtMoney(avgRes.total);
+  document.getElementById('simBestReturn').textContent = fmtMoney(bestRes.total);
+  document.getElementById('simAvgProfit').textContent = '+' + fmtMoney(avgRes.profit);
+  document.getElementById('simBestProfit').textContent = '+' + fmtMoney(bestRes.profit);
+}
+
+// Format deposit input with commas
+document.getElementById('depositInput').addEventListener('input', function() {
+  let v = this.value.replace(/[^\d]/g, '');
+  if (v) this.value = parseInt(v).toLocaleString('he-IL');
+  updateSimSummary();
+  renderFunds();
+});
+
+document.getElementById('monthsSlider').addEventListener('input', function() {
+  updateSimSummary();
+  renderFunds();
+});
+
+async function loadFunds() {
+  try {
+    const resp = await fetch('data/funds.json?t=' + Date.now());
+    if (!resp.ok) throw new Error('No data');
+    const data = await resp.json();
+    allFunds = data.funds || [];
+    
+    const d = new Date(data.lastUpdate);
+    document.getElementById('lastUpdate').innerHTML = 
+      `עדכון אחרון: ${d.toLocaleDateString('he-IL')} ${d.toLocaleTimeString('he-IL', {hour:'2-digit',minute:'2-digit'})} | מקור: ${data.source || 'Bizportal'} | ${data.totalFunds} קרנות`;
+    
+    updateStats();
+    updateSimSummary();
+    renderFunds();
+  } catch(e) {
+    document.getElementById('fundList').innerHTML = 
+      '<div class="loading"><div>❌ לא נמצאו נתונים. הרצ/י את הסקרייפר.</div></div>';
+  }
+}
+
+function updateStats() {
+  const shekel = allFunds.filter(f => !f.isCurrency && f.yields.yearly && !isNaN(f.yields.yearly));
+  if (!shekel.length) return;
+  
+  const avgY = shekel.reduce((s, f) => s + f.yields.yearly, 0) / shekel.length;
+  const avgM = shekel.reduce((s, f) => s + (f.yields.monthly || 0), 0) / shekel.length;
+  const top = [...shekel].sort((a, b) => b.yields.yearly - a.yields.yearly)[0];
+  const totalAssets = allFunds.reduce((s, f) => s + (f.assetsMillion || 0), 0);
+  
+  document.getElementById('avgYearly').textContent = avgY.toFixed(2) + '%';
+  document.getElementById('avgMonthly').textContent = avgM.toFixed(2) + '%';
+  document.getElementById('topFund').textContent = top.yields.yearly.toFixed(2) + '%';
+  document.getElementById('topName').textContent = top.name;
+  document.getElementById('totalAssets').textContent = (totalAssets / 1000).toFixed(1) + 'B';
+  document.getElementById('totalFunds').textContent = allFunds.length;
+}
+
+function sortFunds(funds) {
+  const sorted = [...funds];
+  switch(currentSort) {
+    case 'yield': sorted.sort((a,b) => (b.yields.yearly||0) - (a.yields.yearly||0)); break;
+    case 'assets': sorted.sort((a,b) => (b.assetsMillion||0) - (a.assetsMillion||0)); break;
+    case 'fee': sorted.sort((a,b) => (a.managementFee||99) - (b.managementFee||99)); break;
+    case 'name': sorted.sort((a,b) => a.name.localeCompare(b.name, 'he')); break;
+  }
+  return sorted;
+}
+
+function renderFunds() {
+  const list = document.getElementById('fundList');
+  let filtered = allFunds;
+  if (currentFilter === 'shekel') filtered = allFunds.filter(f => !f.isCurrency);
+  if (currentFilter === 'dollar') filtered = allFunds.filter(f => f.isCurrency);
+  
+  filtered = sortFunds(filtered);
+  
+  if (!filtered.length) {
+    list.innerHTML = '<div class="loading"><div>אין קרנות בקטגוריה זו</div></div>';
+    return;
+  }
+  
+  const deposit = getDeposit();
+  const months = getMonths();
+  
+  list.innerHTML = filtered.map((f, i) => {
+    const y = f.yields || {};
+    const rankClass = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : 'rn';
+    const badgeClass = f.isCurrency ? 'badge-dollar' : 'badge-shekel';
+    const badgeText = f.isCurrency ? '$ דולרית' : '₪ שקלית';
+    
+    const fmtPct = (v) => {
+      if (v == null || isNaN(v)) return `<span class="pct na">—</span>`;
+      return `<span class="pct ${v >= 0 ? 'pos' : 'neg'}">${v.toFixed(2)}%</span>`;
+    };
+    
+    const assets = f.assetsMillion 
+      ? (f.assetsMillion >= 1000 ? (f.assetsMillion/1000).toFixed(1) + ' מיליארד' : Math.round(f.assetsMillion) + ' מיליון') + ' ₪'
+      : '—';
+    
+    // Projected returns for this fund at different periods
+    let projectedHTML = '';
+    if (deposit > 0 && y.yearly && !isNaN(y.yearly)) {
+      const rate = y.yearly;
+      const periods = [
+        { label: 'יומי', m: 1/30 },
+        { label: 'חודשי', m: 1 },
+        { label: '3 חודשים', m: 3 },
+        { label: 'שנתי', m: 12 },
+        { label: '5 שנים', m: 60 }
+      ];
+      
+      // Slider projection
+      const sliderRes = calcReturn(deposit, rate, months);
+      
+      projectedHTML = `
+        <div class="projected">
+          ${periods.map(p => {
+            const r = calcReturn(deposit, rate, p.m);
+            return `<div class="proj-box">
+              <div class="period">${p.label}</div>
+              <div class="amount">${fmtMoney(r.total)}</div>
+              <div class="profit">+${fmtMoney(r.profit)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="projected" style="margin-top:4px;grid-template-columns:1fr">
+          <div class="proj-box" style="background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.2)">
+            <div class="period" style="color:var(--gold)">📅 לאחר ${formatMonths(months)} — הסימולטור שלך</div>
+            <div class="amount" style="font-size:1.1em;color:var(--gold)">${fmtMoney(sliderRes.total)}</div>
+            <div class="profit" style="font-size:.7em">רווח משוער: +${fmtMoney(sliderRes.profit)}</div>
+          </div>
+        </div>`;
+    }
+    
+    return `
+      <div class="fund-card">
+        <div class="rank ${rankClass}">${i + 1}</div>
+        <div class="fund-header">
+          <div>
+            <div class="fund-name">${f.name}</div>
+            <div class="fund-manager">${f.manager || ''}</div>
+          </div>
+          <div class="fund-badge ${badgeClass}">${badgeText}</div>
+        </div>
+        <div class="yields">
+          <div class="yield-box"><div class="period">חודשי</div>${fmtPct(y.monthly)}</div>
+          <div class="yield-box"><div class="period">3 חודשים</div>${fmtPct(y.threeMonth)}</div>
+          <div class="yield-box"><div class="period">מתחילת שנה</div>${fmtPct(y.ytd)}</div>
+          <div class="yield-box"><div class="period">שנתי (12 חו׳)</div>${fmtPct(y.yearly)}</div>
+          <div class="yield-box"><div class="period">5 שנים*</div>${fmtPct(y.fiveYear)}</div>
+        </div>
+        ${projectedHTML}
+        <div class="fund-footer">
+          <div class="fund-meta">💼 נכסים: <span>${assets}</span></div>
+          <div class="fund-meta">💸 דמי ניהול: <span>${f.managementFee != null ? f.managementFee + '%' : '—'}</span></div>
+          ${y.sharpe ? `<div class="fund-meta">📐 שארפ: <span>${y.sharpe}</span></div>` : ''}
+          ${y.stdDev ? `<div class="fund-meta">📊 סט"ת: <span>${y.stdDev}</span></div>` : ''}
+          ${f.fundNumber ? `<div class="fund-meta">🔢 מספר קרן: <span>${f.fundNumber}</span></div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// Tab clicks
+document.getElementById('tabsContainer').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  currentFilter = tab.dataset.filter;
+  renderFunds();
+});
+
+// Sort clicks
+document.querySelector('.sort-bar').addEventListener('click', e => {
+  const btn = e.target.closest('.sort-btn');
+  if (!btn) return;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSort = btn.dataset.sort;
+  renderFunds();
+});
+
+loadFunds();
+</script>
+</body>
+</html>
